@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-05
+
 ### Fixed
 
 - **FR** Un terme saisi en Unicode décomposé (NFD, fréquent depuis macOS et iOS) trouve maintenant les valeurs accentuées. Avec `ext-intl`, le texte est recomposé (NFC). Sans elle, les marques combinantes sont retirées.
@@ -118,6 +120,8 @@
 - **FR** Table de remplacement extensible via la configuration Laravel, la configuration Symfony ou `Normalizer::extend()`.
   **EN** You can add characters to the replacement table with the Laravel configuration, the Symfony configuration or `Normalizer::extend()`.
 
+[2.1.0]: https://github.com/kaveraa/unaccent-search/compare/v2.0.4...v2.1.0
+[2.0.4]: https://github.com/kaveraa/unaccent-search/compare/v2.0.3...v2.0.4
 [2.0.3]: https://github.com/kaveraa/unaccent-search/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/kaveraa/unaccent-search/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/kaveraa/unaccent-search/compare/v2.0.0...v2.0.1
