@@ -66,6 +66,7 @@ final class UnaccentQuery
      */
     public static function andWhereAnyLike(QueryBuilder $qb, array $fields, ?string $term, Mode|string $mode = Mode::Contains): QueryBuilder
     {
+        $mode = Mode::resolve($mode);
         if (self::isBlank($term) || $fields === []) {
             return $qb;
         }
@@ -85,6 +86,7 @@ final class UnaccentQuery
      */
     public static function condition(QueryBuilder $qb, string $field, ?string $term, Mode|string $mode = Mode::Contains, bool $not = false): ?string
     {
+        $mode = Mode::resolve($mode);
         if (self::isBlank($term)) {
             return null;
         }
@@ -95,7 +97,7 @@ final class UnaccentQuery
     private static function dql(string $field, string $parameter, bool $not): string
     {
         if (! preg_match(self::FIELD_PATTERN, $field)) {
-            throw new \InvalidArgumentException("Champ DQL invalide : {$field} (attendu : alias.champ)");
+            throw new \InvalidArgumentException("Invalid DQL field: {$field} (expected: alias.field)");
         }
 
         return sprintf(

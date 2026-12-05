@@ -15,6 +15,11 @@
         "doctrine",
         "dql"
     ],
+    "homepage": "https://github.com/kaveraa/unaccent-search",
+    "support": {
+        "issues": "https://github.com/kaveraa/unaccent-search/issues",
+        "source": "https://github.com/kaveraa/unaccent-search"
+    },
     "authors": [
         {
             "name": "Augustin Kavera",
@@ -37,10 +42,15 @@
         "symfony/framework-bundle": "^7.2 || ^8.0",
         "symfony/http-kernel": "^7.2 || ^8.0"
     },
+    "conflict": {
+        "doctrine/orm": "<3.3",
+        "laravel/framework": "<12.0"
+    },
     "suggest": {
-        "laravel/framework": "Pour les macros whereLikeUnaccent() sur le Query Builder et Eloquent (Laravel 12+)",
-        "doctrine/orm": "Pour la fonction DQL UNACCENT() et le helper UnaccentQuery (Doctrine ORM 3+)",
-        "symfony/http-kernel": "Pour enregistrer automatiquement la fonction DQL via UnaccentSearchBundle"
+        "ext-intl": "To match search terms typed in decomposed Unicode (NFD) with any accented character",
+        "laravel/framework": "For the whereLikeUnaccent() macros on the Query Builder and Eloquent (Laravel 12+)",
+        "doctrine/orm": "For the UNACCENT() DQL function and the UnaccentQuery helper (Doctrine ORM 3.3+)",
+        "symfony/http-kernel": "To register the DQL function automatically with UnaccentSearchBundle"
     },
     "autoload": {
         "psr-4": {

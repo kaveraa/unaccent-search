@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Kaveraa\UnaccentSearch\Laravel;
 
 use Illuminate\Contracts\Database\Query\Expression as ExpressionContract;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\ServiceProvider;
 use Kaveraa\UnaccentSearch\Mode;
@@ -43,6 +45,12 @@ class UnaccentSearchServiceProvider extends ServiceProvider
 
         Normalizer::extend((array) $this->app['config']->get('unaccent-search.replacements', []));
 
+        // A new PDO (reconnect, purge) does not have the SQLite function of the previous one
+        $this->app['events']->listen(
+            ConnectionEstablished::class,
+            static fn (ConnectionEstablished $event) => self::registerSqliteFunction($event->connection),
+        );
+
         self::registerMacros();
     }
 
@@ -60,6 +68,7 @@ class UnaccentSearchServiceProvider extends ServiceProvider
             bool $not = false,
         ): Builder {
             /** @var Builder $this */
+            $mode = Mode::resolve($mode);
             if ($term === null || trim($term) === '') {
                 return $this;
             }
@@ -109,6 +118,7 @@ class UnaccentSearchServiceProvider extends ServiceProvider
             string $boolean = 'and',
         ): Builder {
             /** @var Builder $this */
+            $mode = Mode::resolve($mode);
             if ($term === null || trim($term) === '' || $columns === []) {
                 return $this;
             }
@@ -143,19 +153,22 @@ class UnaccentSearchServiceProvider extends ServiceProvider
             $sql = (string) $column->getValue($grammar);
         } else {
             if (! preg_match(self::COLUMN_PATTERN, $column)) {
-                throw new \InvalidArgumentException("Nom de colonne invalide : {$column}");
+                throw new \InvalidArgumentException("Invalid column name: {$column}");
             }
             $sql = $grammar->wrap($column);
         }
 
         $connection = $query->getConnection();
-        $driver = $connection->getDriverName();
+        self::registerSqliteFunction($connection);
 
-        if ($driver === SqlExpression::SQLITE) {
+        return SqlExpression::wrap($sql, $connection->getDriverName());
+    }
+
+    private static function registerSqliteFunction(Connection $connection): void
+    {
+        if ($connection->getDriverName() === SqlExpression::SQLITE) {
             SqliteFunction::register($connection->getPdo());
             SqliteFunction::register($connection->getReadPdo());
         }
-
-        return SqlExpression::wrap($sql, $driver);
     }
 }

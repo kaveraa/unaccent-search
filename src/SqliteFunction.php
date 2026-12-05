@@ -47,7 +47,7 @@ final class SqliteFunction
         } elseif ($connection instanceof \SQLite3) {
             $connection->createFunction(self::NAME, $callback, 1, \SQLITE3_DETERMINISTIC);
         } else {
-            throw new \InvalidArgumentException(sprintf('Connexion SQLite non supportée : %s', $connection::class));
+            throw new \InvalidArgumentException(sprintf('Unsupported SQLite connection: %s', $connection::class));
         }
 
         self::$registered[$connection] = true;

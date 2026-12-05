@@ -303,6 +303,8 @@ use Kaveraa\UnaccentSearch\Normalizer;
 Normalizer::extend(['ł' => 'l', 'š' => 's', 'č' => 'c']);
 ```
 
+Une valeur ne peut pas contenir une clé de la table (`['ə' => 'é']` est refusé), et une clé ne peut pas en contenir une autre : `extend()` lève alors une `InvalidArgumentException`.
+
 Sous MySQL, MariaDB et PostgreSQL, chaque entrée ajoute un `REPLACE()` à la requête : n'ajoutez que les caractères présents dans vos données.
 
 ---

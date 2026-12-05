@@ -30,8 +30,9 @@ final class UnaccentSearchBundleTest extends TestCase
     protected function tearDown(): void
     {
         if ($this->kernel !== null) {
-            (new Filesystem())->remove($this->kernel->getCacheDir());
+            // Shutdown can load service files from the cache directory
             $this->kernel->shutdown();
+            (new Filesystem())->remove($this->kernel->getCacheDir());
         }
         Normalizer::reset();
 
