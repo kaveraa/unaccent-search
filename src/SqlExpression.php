@@ -33,7 +33,7 @@ final class SqlExpression
             // Too many nested REPLACE() make SQLite fail: a PHP function does the work
             self::SQLITE => SqliteFunction::NAME."(CAST({$sql} AS TEXT))",
             default => throw new \InvalidArgumentException(sprintf(
-                'Base de données "%s" non supportée (supportées : mysql, mariadb, pgsql, sqlite).',
+                'Unsupported database "%s" (supported: mysql, mariadb, pgsql, sqlite).',
                 $platform,
             )),
         };
@@ -42,7 +42,18 @@ final class SqlExpression
             return $expression;
         }
 
-        foreach (Normalizer::replacements() as $from => $to) {
+        $replacements = Normalizer::replacements();
+        if ($platform === self::POSTGRESQL) {
+            // Under the C locale, LOWER() leaves non-ASCII letters in upper case
+            foreach ($replacements as $from => $to) {
+                $upper = mb_strtoupper((string) $from, 'UTF-8');
+                if (preg_match('/[^\x00-\x7F]/', $upper) === 1) {
+                    $replacements[$upper] ??= $to;
+                }
+            }
+        }
+
+        foreach ($replacements as $from => $to) {
             $expression = sprintf('REPLACE(%s, %s, %s)', $expression, self::quote($from), self::quote($to));
         }
 

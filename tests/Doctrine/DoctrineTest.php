@@ -144,6 +144,13 @@ final class DoctrineTest extends DoctrineTestCase
         UnaccentQuery::andWhereLike($this->products(), 'name) OR 1=1 OR (p.name', 'x');
     }
 
+    public function test_mode_invalide_meme_avec_un_terme_vide(): void
+    {
+        $this->expectException(\ValueError::class);
+
+        UnaccentQuery::andWhereLike($this->products(), 'p.name', '', 'anywhere');
+    }
+
     private function products(): QueryBuilder
     {
         return $this->em->createQueryBuilder()

@@ -29,6 +29,7 @@ final class NormalizerTest extends TestCase
             'texte déjà normalisé' => ['hello world', 'hello world'],
             'caractère hors table conservé' => ['Łódź', 'łodź'],
             'chaîne vide' => ['', ''],
+            'texte décomposé (NFD)' => ["E\u{0301}le\u{0300}ve", 'eleve'],
         ];
     }
 
@@ -74,6 +75,18 @@ final class NormalizerTest extends TestCase
     {
         $this->expectException(\InvalidArgumentException::class);
         Normalizer::extend(['' => 'x']);
+    }
+
+    public function test_extend_refuse_une_valeur_qui_contient_une_cle(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        Normalizer::extend(['ə' => 'é']);
+    }
+
+    public function test_extend_refuse_une_cle_qui_contient_une_autre_cle(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        Normalizer::extend(['éa' => 'x']);
     }
 
     public function test_extend_refuse_un_antislash(): void

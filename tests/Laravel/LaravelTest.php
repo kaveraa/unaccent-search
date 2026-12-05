@@ -173,6 +173,24 @@ final class LaravelTest extends TestCase
         Product::whereLikeUnaccent('name; DROP TABLE products', 'x')->get();
     }
 
+    public function test_mode_invalide_meme_avec_un_terme_vide(): void
+    {
+        $this->expectException(\ValueError::class);
+
+        Product::whereLikeUnaccent('name', '', 'anywhere');
+    }
+
+    public function test_fonction_sqlite_apres_reconnexion(): void
+    {
+        if (TestDatabase::driver() !== 'sqlite') {
+            self::markTestSkipped('SQLite only');
+        }
+
+        DB::reconnect();
+
+        self::assertSame('eleve', DB::selectOne("select unaccent_search('Élève') as v")->v);
+    }
+
     public function test_le_terme_est_lie_en_parametre(): void
     {
         $query = Product::whereLikeUnaccent('name', "x' OR 1=1 --");

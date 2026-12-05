@@ -7,9 +7,12 @@ on:
   # Lets you run the test suite by hand on a branch, from the Actions tab.
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   tests:
-    name: PHP ${{ matrix.php }} - ${{ matrix.db }} - ${{ matrix.dependencies }}
+    name: PHP ${{ matrix.php }} - ${{ matrix.db }} - ${{ matrix.dependencies }} ${{ matrix.pg_initdb }}
     runs-on: ubuntu-latest
 
     strategy:
@@ -22,7 +25,10 @@ jobs:
           # Lowest supported versions: Laravel 12, Symfony 7.2, Doctrine ORM 3.3
           - { php: '8.2', db: sqlite, dependencies: lowest }
           - { php: '8.2', db: mysql, dependencies: lowest }
+          - { php: '8.2', db: mariadb, dependencies: lowest }
           - { php: '8.2', db: pgsql, dependencies: lowest }
+          # LOWER() only changes ASCII letters under the C locale
+          - { php: '8.5', db: pgsql, dependencies: highest, pg_initdb: '--locale=C --encoding=UTF8' }
 
     services:
       mysql:
@@ -44,6 +50,7 @@ jobs:
         env:
           POSTGRES_PASSWORD: secret
           POSTGRES_DB: unaccent_search
+          POSTGRES_INITDB_ARGS: ${{ matrix.pg_initdb }}
         ports: ['5432']
         options: --health-cmd=pg_isready --health-interval=5s --health-timeout=5s --health-retries=20
 

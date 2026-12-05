@@ -30,6 +30,17 @@ final class SqlExpressionTest extends TestCase
         self::assertStringContainsString('LOWER(CAST("name" AS TEXT))', SqlExpression::wrap('"name"', SqlExpression::POSTGRESQL));
     }
 
+    public function test_postgresql_remplace_aussi_les_majuscules(): void
+    {
+        // LOWER() does not change 'É' under the C locale
+        $sql = SqlExpression::wrap('"name"', SqlExpression::POSTGRESQL);
+
+        self::assertStringContainsString("'É', 'e'", $sql);
+        self::assertStringContainsString("'Œ', 'oe'", $sql);
+        self::assertStringNotContainsString("'SS'", $sql);
+        self::assertStringNotContainsString("'É'", SqlExpression::wrap('`name`', SqlExpression::MYSQL));
+    }
+
     public function test_sqlite_utilise_la_fonction_php_sans_replace(): void
     {
         // Nested REPLACE() cause "parser stack overflow" on SQLite < 3.46

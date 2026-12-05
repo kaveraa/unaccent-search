@@ -303,6 +303,8 @@ use Kaveraa\UnaccentSearch\Normalizer;
 Normalizer::extend(['ł' => 'l', 'š' => 's', 'č' => 'c']);
 ```
 
+A value cannot contain a key of the table (`['ə' => 'é']` is refused), and a key cannot contain another key: `extend()` throws an `InvalidArgumentException`.
+
 With MySQL, MariaDB and PostgreSQL, each entry adds one `REPLACE()` to the query. Only add the characters that are in your data.
 
 ---

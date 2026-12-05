@@ -6,6 +6,31 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **FR** Un terme saisi en Unicode décomposé (NFD, fréquent depuis macOS et iOS) trouve maintenant les valeurs accentuées. Avec `ext-intl`, le texte est recomposé (NFC). Sans elle, les marques combinantes sont retirées.
+  **EN** A term typed in decomposed Unicode (NFD, common from macOS and iOS) now finds accented values. With `ext-intl`, the text is composed again (NFC). Without it, the combining marks are removed.
+- **FR** PostgreSQL : les majuscules accentuées sont aussi remplacées, car `LOWER()` ne les change pas sous la locale `C`.
+  **EN** PostgreSQL: accented upper case letters are also replaced, because `LOWER()` does not change them under the `C` locale.
+- **FR** Laravel + SQLite : la fonction `unaccent_search()` est enregistrée à chaque nouvelle connexion (`DB::reconnect()`, `purge`, reconnexion d'un worker).
+  **EN** Laravel + SQLite: the `unaccent_search()` function is registered on each new connection (`DB::reconnect()`, `purge`, worker reconnection).
+- **FR** Un mode inconnu lève une `ValueError` même quand le terme est vide.
+  **EN** An unknown mode throws a `ValueError` even when the term is empty.
+
+### Changed
+
+- **FR** `Normalizer::extend()` refuse une valeur qui contient une clé de la table, ou une clé qui en contient une autre : PHP et SQL donnaient sinon des résultats différents.
+  **EN** `Normalizer::extend()` refuses a value that contains a key of the table, or a key that contains another key: PHP and SQL gave different results otherwise.
+- **FR** Les messages d'exception sont en anglais.
+  **EN** Exception messages are in English.
+
+### Maintenance
+
+- **FR** `composer.json` déclare les conflits avec Laravel < 12 et Doctrine ORM < 3.3, ajoute `homepage` et `support`, et suggère `ext-intl`.
+  **EN** `composer.json` declares conflicts with Laravel < 12 and Doctrine ORM < 3.3, adds `homepage` and `support`, and suggests `ext-intl`.
+- **FR** CI : jeton en lecture seule, MariaDB testée avec les dépendances minimales, PostgreSQL testé sous la locale `C`.
+  **EN** CI: read-only token, MariaDB tested with the lowest dependencies, PostgreSQL tested under the `C` locale.
+
 ## [2.0.4] - 2026-10-08
 
 ### Documentation

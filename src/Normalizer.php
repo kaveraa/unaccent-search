@@ -47,6 +47,13 @@ final class Normalizer
      */
     public static function normalize(string $value): string
     {
+        // Decomposed text (NFD, common from macOS and iOS) must match the composed text stored in the database
+        if (preg_match('/\p{Mn}/u', $value) === 1) {
+            $value = class_exists(\Normalizer::class)
+                ? (\Normalizer::normalize($value, \Normalizer::FORM_C) ?: $value)
+                : (string) preg_replace('/\p{Mn}/u', '', $value);
+        }
+
         return strtr(mb_strtolower($value, 'UTF-8'), self::replacements());
     }
 
@@ -100,6 +107,9 @@ final class Normalizer
      * Call it only once when the application starts (ServiceProvider,
      * bundle configuration...), before any query.
      *
+     * A replacement value cannot contain a key of the table, and a key cannot contain
+     * another key: PHP replaces in one pass, SQL applies the REPLACE() one after the other.
+     *
      * @param array<string, string> $replacements
      */
     public static function extend(array $replacements): void
@@ -109,13 +119,22 @@ final class Normalizer
         foreach ($replacements as $from => $to) {
             $from = (string) $from;
             if ($from === '') {
-                throw new \InvalidArgumentException('Une clé de remplacement ne peut pas être vide.');
+                throw new \InvalidArgumentException('A replacement key cannot be empty.');
             }
             if (str_contains($from.$to, '\\')) {
-                throw new \InvalidArgumentException("Le remplacement \"{$from}\" ne peut pas contenir d'antislash.");
+                throw new \InvalidArgumentException("The replacement \"{$from}\" cannot contain a backslash.");
             }
 
             $current[mb_strtolower($from, 'UTF-8')] = $to;
+        }
+
+        foreach ($current as $from => $to) {
+            foreach (array_keys($current) as $key) {
+                $key = (string) $key;
+                if (str_contains(mb_strtolower($to, 'UTF-8'), $key) || ($key !== (string) $from && str_contains((string) $from, $key))) {
+                    throw new \InvalidArgumentException("The replacement \"{$from}\" => \"{$to}\" overlaps the key \"{$key}\".");
+                }
+            }
         }
 
         self::$replacements = $current;
